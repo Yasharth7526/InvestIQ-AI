@@ -1,11 +1,9 @@
 from fastapi import APIRouter, Depends
+from fastapi.security import OAuth2PasswordRequestForm
 from sqlalchemy.orm import Session
 
-from dependencies import get_db
+from dependencies.database import get_db
 from schemas.user import UserCreate
-from services.auth_service import create_user
-
-from schemas.user import UserCreate, UserLogin
 from services.auth_service import create_user, login_user
 
 router = APIRouter(prefix="/auth", tags=["Authentication"])
@@ -16,9 +14,12 @@ def register(user: UserCreate, db: Session = Depends(get_db)):
     return create_user(db, user)
 
 @router.post("/login")
-def login(user: UserLogin, db: Session = Depends(get_db)):
+def login(
+    form_data: OAuth2PasswordRequestForm = Depends(),
+    db: Session = Depends(get_db),
+):
     return login_user(
         db,
-        user.username,
-        user.password
+        form_data.username,
+        form_data.password,
     )
