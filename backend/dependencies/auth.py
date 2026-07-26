@@ -1,9 +1,9 @@
 from fastapi import Depends, HTTPException
 from sqlalchemy.orm import Session
 
-from dependencies.database import get_db
-from models.user import User
-from utils.jwt_handler import (
+from backend.dependencies.database import get_db
+from backend.models.user import User
+from backend.utils.jwt_handler import (
     oauth2_scheme,
     verify_access_token,
 )

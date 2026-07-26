@@ -1,9 +1,9 @@
 from fastapi import HTTPException
 from sqlalchemy.orm import Session
 
-from models.user import User
-from schemas.user import UserCreate
-from utils.security import hash_password
+from backend.models.user import User
+from backend.schemas.user import UserCreate
+from backend.utils.security import hash_password
 
 
 def create_user(db: Session, user: UserCreate):
@@ -38,8 +38,8 @@ def create_user(db: Session, user: UserCreate):
 
 from fastapi import HTTPException
 
-from utils.security import verify_password
-from utils.jwt_handler import create_access_token
+from backend.utils.security import verify_password
+from backend.utils.jwt_handler import create_access_token
 
 def login_user(db: Session, username: str, password: str):
 
