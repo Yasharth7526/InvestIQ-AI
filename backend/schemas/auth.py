@@ -1,0 +1,11 @@
+from pydantic import BaseModel
+
+
+class RegisterResponse(BaseModel):
+    message: str
+    id: int
+
+
+class TokenResponse(BaseModel):
+    access_token: str
+    token_type: str 

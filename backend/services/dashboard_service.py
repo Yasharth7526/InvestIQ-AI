@@ -1,64 +1,111 @@
+from datetime import datetime
+
 from sqlalchemy.orm import Session
 
 from backend.schemas.dashboard import (
-    DashboardPortfolio,
+    DashboardPerformer,
     DashboardResponse,
 )
-
-from backend.services.portfolio_service import PortfolioService
-from backend.providers.yahoo_provider import YahooProvider
+from backend.services.portfolio_performance_service import (
+    PortfolioPerformanceService,
+)
+from backend.services.portfolio_service import (
+    PortfolioService,
+)
+from backend.services.portfolio_analytics_service import (
+    PortfolioAnalyticsService,
+)
+from backend.services.transaction_service import (
+    TransactionService,
+)
+from backend.services.watchlist_service import (
+    WatchlistService,
+)
 
 
 class DashboardService:
 
     def __init__(self):
-        self.portfolio_service = PortfolioService()
-        self.yahoo = YahooProvider()
+        self.performance_service = PortfolioPerformanceService()
+        self.portfolio_service = PortfolioService(
+            self.performance_service,
+        )
+        self.analytics_service = PortfolioAnalyticsService(
+            self.performance_service,
+        )
+        self.watchlist_service = WatchlistService()
 
-    def get_dashboard(self, db: Session, user_id: int):
+    def get_dashboard(
+        self,
+        db: Session,
+        user_id: int,
+    ) -> DashboardResponse:
 
-        portfolio = self.portfolio_service.get_portfolio(
+        # Only ONE live market fetch
+        performance = self.performance_service.calculate(
             db=db,
             user_id=user_id,
         )
 
-        portfolio_summary = DashboardPortfolio(
-            total_investment=round(
-                portfolio.summary.total_investment, 2
-            ),
-            current_value=round(
-                portfolio.summary.total_current_value, 2
-            ),
-            total_pnl=round(
-             portfolio.summary.total_pnl, 2
-            ),
-            total_pnl_percentage=round(
-                portfolio.summary.total_pnl_percentage, 2
-            ),
+        portfolio = self.portfolio_service.build_response(
+            performance,
         )
 
-        indices = []
-
-        for name, symbol in [
-            ("NIFTY 50", "^NSEI"),
-            ("SENSEX", "^BSESN"),
-            ("BANK NIFTY", "^NSEBANK"),
-        ]:
-
-            data = self.yahoo.get_price(symbol)
-
-            indices.append(
-            {
-                "name": name,
-                "current_value": round(data["current_price"], 2),
-             "day_change": round(data["day_change"], 2),
-                "day_change_percentage": round(
-                    data["day_change_percent"], 2
-                ),
-            }
+        analytics = self.analytics_service.build_response(
+            db=db,
+            performance=performance,
         )
+
+        transactions = TransactionService.get_transactions(
+            db=db,
+            user_id=user_id,
+        )
+
+        watchlist = self.watchlist_service.get_watchlist(
+            db=db,
+            user_id=user_id,
+        )
+
+        top_gainer = None
+        top_loser = None
+
+        if performance.holdings:
+
+            best = max(
+                performance.holdings,
+                key=lambda x: x.pnl_percentage,
+            )
+
+            worst = min(
+                performance.holdings,
+                key=lambda x: x.pnl_percentage,
+            )
+
+            top_gainer = DashboardPerformer(
+                symbol=best.symbol,
+                exchange=best.exchange,
+                current_price=best.current_price,
+                pnl=best.pnl,
+                pnl_percentage=best.pnl_percentage,
+            )
+
+            top_loser = DashboardPerformer(
+                symbol=worst.symbol,
+                exchange=worst.exchange,
+                current_price=worst.current_price,
+                pnl=worst.pnl,
+                pnl_percentage=worst.pnl_percentage,
+            )
 
         return DashboardResponse(
-            portfolio=portfolio_summary,
-            indices=indices,
+            portfolio_summary=portfolio.summary,
+            portfolio_health=analytics.health,
+            total_holdings=len(performance.holdings),
+            watchlist_count=len(watchlist.watchlist),
+            transaction_count=transactions.total_transactions,
+            top_gainer=top_gainer,
+            top_loser=top_loser,
+            recent_transactions=transactions.transactions[:5],
+            watchlist=watchlist.watchlist[:5],
+            last_updated=datetime.utcnow(),
         )

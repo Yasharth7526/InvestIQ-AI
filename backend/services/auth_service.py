@@ -3,45 +3,57 @@ from sqlalchemy.orm import Session
 
 from backend.models.user import User
 from backend.schemas.user import UserCreate
-from backend.utils.security import hash_password
+from backend.utils.jwt_handler import create_access_token
+from backend.utils.security import hash_password, verify_password
 
 
-def create_user(db: Session, user: UserCreate):
-    # Check username
-    if db.query(User).filter(User.username == user.username).first():
+def create_user(
+    db: Session,
+    user: UserCreate,
+) -> dict:
+
+    if db.query(User).filter(
+        User.username == user.username
+    ).first():
         raise HTTPException(
             status_code=400,
-            detail="Username already exists"
+            detail="Username already exists",
         )
 
-    # Check email
-    if db.query(User).filter(User.email == user.email).first():
+    if db.query(User).filter(
+        User.email == user.email
+    ).first():
         raise HTTPException(
             status_code=400,
-            detail="Email already registered"
+            detail="Email already registered",
         )
 
     db_user = User(
         username=user.username,
         email=user.email,
-        password=hash_password(user.password)
+        password=hash_password(user.password),
     )
 
-    db.add(db_user)
-    db.commit()
-    db.refresh(db_user)
+    try:
+        db.add(db_user)
+        db.commit()
+        db.refresh(db_user)
+
+    except Exception:
+        db.rollback()
+        raise
 
     return {
         "message": "User registered successfully",
-        "id": db_user.id
+        "id": db_user.id,
     }
 
-from fastapi import HTTPException
 
-from backend.utils.security import verify_password
-from backend.utils.jwt_handler import create_access_token
-
-def login_user(db: Session, username: str, password: str):
+def login_user(
+    db: Session,
+    username: str,
+    password: str,
+) -> dict:
 
     user = db.query(User).filter(
         User.username == username
@@ -50,20 +62,26 @@ def login_user(db: Session, username: str, password: str):
     if not user:
         raise HTTPException(
             status_code=401,
-            detail="Invalid username or password"
+            detail="Invalid username or password",
         )
 
-    if not verify_password(password, user.password):
+    if not verify_password(
+        password,
+        user.password,
+    ):
         raise HTTPException(
             status_code=401,
-            detail="Invalid username or password"
+            detail="Invalid username or password",
         )
 
     token = create_access_token(
-        {"sub": user.username}
+        {
+            "sub": user.username,
+            "user_id": user.id,
+        }
     )
 
     return {
         "access_token": token,
-        "token_type": "bearer"
+        "token_type": "bearer",
     }

@@ -1,55 +1,50 @@
 from datetime import datetime, timedelta, timezone
-import os
+from typing import Any
 
 from fastapi.security import OAuth2PasswordBearer
 from jose import JWTError, jwt
-from pathlib import Path
-from dotenv import load_dotenv
 
-BASE_DIR = Path(__file__).resolve().parents[1]
-load_dotenv(BASE_DIR / ".env")
+from backend.core.config import settings
 
-SECRET_KEY = os.getenv("SECRET_KEY")
-ALGORITHM = os.getenv("ALGORITHM")
-ACCESS_TOKEN_EXPIRE_MINUTES = int(
-    os.getenv("ACCESS_TOKEN_EXPIRE_MINUTES", 30)
-)
+if not settings.SECRET_KEY:
+    raise ValueError("SECRET_KEY environment variable is not set.")
+
+if not settings.ALGORITHM:
+    raise ValueError("ALGORITHM environment variable is not set.")
 
 oauth2_scheme = OAuth2PasswordBearer(
     tokenUrl="/auth/login"
 )
 
 
-def create_access_token(data: dict):
+def create_access_token(data: dict[str, Any]) -> str:
     to_encode = data.copy()
 
     expire = datetime.now(timezone.utc) + timedelta(
-        minutes=ACCESS_TOKEN_EXPIRE_MINUTES
+        minutes=settings.ACCESS_TOKEN_EXPIRE_MINUTES
     )
 
     to_encode.update({"exp": expire})
 
     return jwt.encode(
         to_encode,
-        SECRET_KEY,
-        algorithm=ALGORITHM
+        settings.SECRET_KEY,
+        algorithm=settings.ALGORITHM,
     )
 
 
-def verify_access_token(token: str):
+def verify_access_token(token: str) -> dict[str, Any] | None:
     try:
         payload = jwt.decode(
             token,
-            SECRET_KEY,
-            algorithms=[ALGORITHM]
+            settings.SECRET_KEY,
+            algorithms=[settings.ALGORITHM],
         )
 
-        username = payload.get("sub")
-
-        if username is None:
+        if payload.get("sub") is None:
             return None
 
-        return username
+        return payload
 
     except JWTError:
         return None

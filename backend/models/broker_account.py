@@ -1,13 +1,14 @@
+from datetime import datetime
+
 from sqlalchemy import (
-    Column,
-    Integer,
-    String,
     Boolean,
+    Column,
     DateTime,
     ForeignKey,
+    Integer,
+    String,
 )
 from sqlalchemy.orm import relationship
-from datetime import datetime
 
 from backend.database import Base
 
@@ -15,28 +16,63 @@ from backend.database import Base
 class BrokerAccount(Base):
     __tablename__ = "broker_accounts"
 
-    id = Column(Integer, primary_key=True, index=True)
+    id = Column(
+        Integer,
+        primary_key=True,
+        index=True,
+    )
 
-    user_id = Column(Integer, ForeignKey("users.id"), nullable=False)
+    user_id = Column(
+        Integer,
+        ForeignKey("users.id"),
+        nullable=False,
+    )
 
-    broker_name = Column(String, nullable=False)          # groww
-    broker_user_id = Column(String, nullable=True)
+    broker_name = Column(
+        String(30),
+        nullable=False,
+    )
 
-    access_token = Column(String, nullable=False)
-    refresh_token = Column(String, nullable=True)
+    broker_user_id = Column(
+        String(100),
+        nullable=True,
+    )
 
-    token_expiry = Column(DateTime, nullable=True)
+    access_token = Column(
+        String,
+        nullable=False,
+    )
 
-    is_active = Column(Boolean, default=True)
+    refresh_token = Column(
+        String,
+        nullable=True,
+    )
 
-    created_at = Column(DateTime, default=datetime.utcnow)
+    token_expiry = Column(
+        DateTime,
+        nullable=True,
+    )
+
+    is_active = Column(
+        Boolean,
+        default=True,
+        nullable=False,
+    )
+
+    created_at = Column(
+        DateTime,
+        default=datetime.utcnow,
+        nullable=False,
+    )
+
     updated_at = Column(
         DateTime,
         default=datetime.utcnow,
-        onupdate=datetime.utcnow
+        onupdate=datetime.utcnow,
+        nullable=False,
     )
 
     user = relationship(
         "User",
-        back_populates="broker_accounts"
+        back_populates="broker_accounts",
     )

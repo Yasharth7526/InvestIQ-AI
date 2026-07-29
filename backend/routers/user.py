@@ -2,6 +2,7 @@ from fastapi import APIRouter, Depends
 
 from backend.dependencies.auth import get_current_user
 from backend.models.user import User
+from backend.schemas.user import UserResponse
 
 router = APIRouter(
     prefix="/users",
@@ -9,12 +10,11 @@ router = APIRouter(
 )
 
 
-@router.get("/me")
+@router.get(
+    "/me",
+    response_model=UserResponse,
+)
 def get_me(
     current_user: User = Depends(get_current_user),
 ):
-    return {
-        "id": current_user.id,
-        "username": current_user.username,
-        "email": current_user.email,
-    }
+    return current_user

@@ -1,10 +1,7 @@
-import os
-from dotenv import load_dotenv
+from backend.core.config import settings
 
-load_dotenv()
+GROWW_API_KEY = settings.GROWW_API_KEY
+GROWW_API_SECRET = settings.GROWW_API_SECRET
 
-GROWW_API_KEY = os.getenv("GROWW_API_KEY")
-GROWW_API_SECRET = os.getenv("GROWW_API_SECRET")
-
-BASE_URL = "https://api.groww.in/v1"
+BASE_URL = settings.GROWW_BASE_URL
 TOKEN_URL = f"{BASE_URL}/token/api/access"
