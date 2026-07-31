@@ -1,9 +1,13 @@
 import os
+from pathlib import Path
 
 from dotenv import load_dotenv
 
-load_dotenv()
+ENV_PATH = Path(__file__).resolve().parents[1] / ".env"
+load_dotenv(ENV_PATH)
 
+print("ENV PATH:", ENV_PATH)
+print("DATABASE_URL:", os.getenv("DATABASE_URL"))
 
 class Settings:
 

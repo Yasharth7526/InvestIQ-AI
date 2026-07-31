@@ -1,8 +1,31 @@
+import math
+
 from sqlalchemy.orm import Session
 
 from backend.models.company import Company
 from backend.services.market_data_service import MarketDataService
 from backend.utils.formatter import round2
+
+
+def clean(value):
+    """
+    Converts NaN/Infinity to None so FastAPI can serialize JSON.
+    """
+
+    if value is None:
+        return None
+
+    if isinstance(value, float):
+        if math.isnan(value) or math.isinf(value):
+            return None
+
+    value = round2(value)
+
+    if isinstance(value, float):
+        if math.isnan(value) or math.isinf(value):
+            return None
+
+    return value
 
 
 class CompanyService:
@@ -76,17 +99,28 @@ class CompanyService:
 
         for row in history.to_dict(orient="records"):
 
+            volume = row.get("Volume")
+
+            if volume is None:
+                volume = None
+            elif isinstance(volume, float) and (
+                math.isnan(volume) or math.isinf(volume)
+            ):
+                volume = None
+            else:
+                volume = int(volume)
+
             records.append(
                 {
                     "date": row["Date"].strftime("%Y-%m-%d"),
-                    "open": round2(row["Open"]),
-                    "high": round2(row["High"]),
-                    "low": round2(row["Low"]),
-                    "close": round2(row["Close"]),
-                    "adj_close": round2(row["Adj Close"]),
-                    "volume": int(row["Volume"]),
-                    "dividends": round2(row["Dividends"]),
-                    "stock_splits": round2(row["Stock Splits"]),
+                    "open": clean(row.get("Open")),
+                    "high": clean(row.get("High")),
+                    "low": clean(row.get("Low")),
+                    "close": clean(row.get("Close")),
+                    "adj_close": clean(row.get("Adj Close")),
+                    "volume": volume,
+                    "dividends": clean(row.get("Dividends")),
+                    "stock_splits": clean(row.get("Stock Splits")),
                 }
             )
 

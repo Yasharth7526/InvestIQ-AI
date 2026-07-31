@@ -117,14 +117,14 @@ class YahooProvider:
                 try:
 
                     original_symbol = symbol_map[yahoo_symbol]
+                    print(type(data.columns))
+                    print(data.columns)
+                    import pandas as pd
 
-                    # Single stock download
-                    if len(yahoo_symbols) == 1:
-                        closes = data["Close"].dropna()
-
-                    # Multiple stock download
+                    if isinstance(data.columns, pd.MultiIndex):
+                        closes = data[(yahoo_symbol, "Close")].dropna()
                     else:
-                        closes = data[yahoo_symbol]["Close"].dropna()
+                        closes = data["Close"].dropna()
 
                     if len(closes) < 2:
                         continue

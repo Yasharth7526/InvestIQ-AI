@@ -24,6 +24,12 @@ class HoldingService:
 
         response = portfolio.get_holdings()
 
+        import json
+
+        print("\n========== GROWW RESPONSE ==========")
+        print(json.dumps(response, indent=2))
+        print("====================================\n")
+
         holdings = response["payload"]["holdings"]
         import json
 
