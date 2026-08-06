@@ -7,6 +7,10 @@ from backend.schemas.auth import RegisterResponse, TokenResponse
 from backend.schemas.user import UserCreate
 from backend.services.auth_service import create_user, login_user
 
+from backend.dependencies.auth import get_current_user
+from backend.models.user import User
+from backend.schemas.user import UserResponse
+
 router = APIRouter(
     prefix="/auth",
     tags=["Authentication"],
@@ -38,3 +42,12 @@ def login(
         form_data.username,
         form_data.password,
     )
+
+@router.get(
+    "/me",
+    response_model=UserResponse,
+)
+def get_me(
+    current_user: User = Depends(get_current_user),
+):
+    return current_user
