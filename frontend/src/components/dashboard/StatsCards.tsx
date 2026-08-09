@@ -5,48 +5,60 @@ import {
     TrendingUp,
     BarChart3,
     BrainCircuit,
-    Landmark,
+    BriefcaseBusiness,
 } from "lucide-react";
 
-const stats = [
-    {
-        title: "Portfolio Value",
-        value: "₹1,42,350",
-        change: "+8.42%",
-        icon: Wallet,
-        color: "from-emerald-500 to-green-400",
-    },
-    {
-        title: "Today's P&L",
-        value: "+₹3,285",
-        change: "+2.15%",
-        icon: TrendingUp,
-        color: "from-cyan-500 to-blue-500",
-    },
-    {
-        title: "Total Returns",
-        value: "+₹18,920",
-        change: "+15.64%",
-        icon: BarChart3,
-        color: "from-violet-500 to-fuchsia-500",
-    },
-    {
-        title: "AI Score",
-        value: "92 / 100",
-        change: "Excellent",
-        icon: BrainCircuit,
-        color: "from-orange-500 to-yellow-500",
-    },
-    {
-        title: "Available Cash",
-        value: "₹24,500",
-        change: "Ready",
-        icon: Landmark,
-        color: "from-pink-500 to-rose-500",
-    },
-];
+import { DashboardResponse } from "@/types/dashboard";
 
-export default function StatsCards() {
+interface StatsCardsProps {
+    data: DashboardResponse;
+}
+
+export default function StatsCards({
+    data,
+}: StatsCardsProps) {
+
+    const summary = data.portfolio_summary;
+    const health = data.portfolio_health;
+
+    const stats = [
+        {
+            title: "Portfolio Value",
+            value: `₹${summary.total_current_value.toLocaleString("en-IN")}`,
+            change: `${summary.total_pnl_percentage >= 0 ? "+" : ""}${summary.total_pnl_percentage.toFixed(2)}%`,
+            icon: Wallet,
+            color: "from-emerald-500 to-green-400",
+        },
+        {
+            title: "Total P&L",
+            value: `${summary.total_pnl >= 0 ? "+" : "-"}₹${Math.abs(summary.total_pnl).toLocaleString("en-IN")}`,
+            change: `${summary.total_pnl_percentage >= 0 ? "+" : ""}${summary.total_pnl_percentage.toFixed(2)}%`,
+            icon: TrendingUp,
+            color: "from-cyan-500 to-blue-500",
+        },
+        {
+            title: "Total Invested",
+            value: `₹${summary.total_investment.toLocaleString("en-IN")}`,
+            change: "Invested",
+            icon: BarChart3,
+            color: "from-violet-500 to-fuchsia-500",
+        },
+        {
+            title: "AI Score",
+            value: `${health.score} / 100`,
+            change: health.rating,
+            icon: BrainCircuit,
+            color: "from-orange-500 to-yellow-500",
+        },
+        {
+            title: "Holdings",
+            value: `${data.total_holdings}`,
+            change: `${health.winning_positions} winning`,
+            icon: BriefcaseBusiness,
+            color: "from-pink-500 to-rose-500",
+        },
+    ];
+
     return (
         <div className="grid grid-cols-5 gap-6">
 
@@ -55,7 +67,6 @@ export default function StatsCards() {
                 const Icon = card.icon;
 
                 return (
-
                     <div
                         key={card.title}
                         className="
@@ -101,33 +112,35 @@ export default function StatsCards() {
                                 ${card.color}
                             `}
                         >
-
                             <Icon className="h-7 w-7 text-white" />
-
                         </div>
 
                         <p className="mt-5 text-sm text-slate-400">
-
                             {card.title}
-
                         </p>
 
-                        <h2 className="mt-2 text-3xl font-bold">
-
+                        <h2 className="mt-2 text-2xl font-bold">
                             {card.value}
-
                         </h2>
 
-                        <p className="mt-4 text-sm font-medium text-emerald-400">
-
+                        <p
+                            className={`
+                                mt-4
+                                text-sm
+                                font-medium
+                                ${
+                                    card.title === "Total P&L" &&
+                                    summary.total_pnl < 0
+                                        ? "text-red-400"
+                                        : "text-emerald-400"
+                                }
+                            `}
+                        >
                             {card.change}
-
                         </p>
 
                     </div>
-
                 );
-
             })}
 
         </div>

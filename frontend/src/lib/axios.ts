@@ -5,7 +5,7 @@ const api = axios.create({
     headers: {
         "Content-Type": "application/json",
     },
-    timeout: 10000,
+    timeout: 30000,
 });
 
 api.interceptors.request.use(
@@ -26,9 +26,16 @@ api.interceptors.request.use(
 api.interceptors.response.use(
     (response) => response,
     (error) => {
-        if (error.response?.status === 401) {
+        if (
+            error.response?.status === 401 ||
+            error.response?.status === 403
+        ) {
             if (typeof window !== "undefined") {
                 localStorage.removeItem("access_token");
+
+                if (window.location.pathname !== "/login") {
+                    window.location.href = "/login";
+                }
             }
         }
 

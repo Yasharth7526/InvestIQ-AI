@@ -1,57 +1,33 @@
 "use client";
 
-import Image from "next/image";
+import {
+    TrendingDown,
+    TrendingUp,
+    BriefcaseBusiness,
+} from "lucide-react";
 
-const holdings = [
-    {
-        logo: "/stocks/reliance.png",
-        company: "Reliance",
-        symbol: "RELIANCE",
-        qty: 24,
-        avg: "₹2,610",
-        ltp: "₹2,824",
-        pnl: "+₹5,136",
-        allocation: "24%",
-        color: "text-emerald-400",
-    },
-    {
-        logo: "/stocks/tcs.png",
-        company: "TCS",
-        symbol: "TCS",
-        qty: 12,
-        avg: "₹3,980",
-        ltp: "₹4,126",
-        pnl: "+₹1,752",
-        allocation: "18%",
-        color: "text-emerald-400",
-    },
-    {
-        logo: "/stocks/infosys.png",
-        company: "Infosys",
-        symbol: "INFY",
-        qty: 18,
-        avg: "₹1,540",
-        ltp: "₹1,498",
-        pnl: "-₹756",
-        allocation: "14%",
-        color: "text-red-400",
-    },
-    {
-        logo: "/stocks/hdfc.png",
-        company: "HDFC Bank",
-        symbol: "HDFCBANK",
-        qty: 15,
-        avg: "₹1,720",
-        ltp: "₹1,846",
-        pnl: "+₹1,890",
-        allocation: "20%",
-        color: "text-emerald-400",
-    },
-];
+import { Holding } from "@/types/dashboard";
 
-export default function HoldingsTable() {
+interface HoldingsTableProps {
+    holdings: Holding[];
+}
+
+export default function HoldingsTable({
+    holdings,
+}: HoldingsTableProps) {
+
     return (
-        <div className="rounded-3xl border border-white/10 bg-slate-900 p-7">
+        <div
+            className="
+                rounded-3xl
+                border
+                border-white/10
+                bg-slate-900
+                p-7
+            "
+        >
+
+            {/* Header */}
 
             <div className="mb-6 flex items-center justify-between">
 
@@ -67,100 +43,295 @@ export default function HoldingsTable() {
 
                 </div>
 
-                <button className="rounded-xl bg-emerald-500 px-5 py-2 text-sm font-medium hover:bg-emerald-600">
-                    View All
-                </button>
+                <div
+                    className="
+                        rounded-xl
+                        bg-emerald-500/10
+                        px-4
+                        py-2
+                        text-sm
+                        font-medium
+                        text-emerald-400
+                    "
+                >
+                    {holdings.length} Holdings
+                </div>
 
             </div>
 
-            <table className="w-full">
+            {/* Empty state */}
 
-                <thead>
+            {holdings.length === 0 ? (
 
-                    <tr className="border-b border-white/10 text-left text-sm text-slate-400">
+                <div
+                    className="
+                        flex
+                        min-h-[220px]
+                        flex-col
+                        items-center
+                        justify-center
+                        rounded-2xl
+                        bg-slate-800/60
+                        text-center
+                    "
+                >
 
-                        <th className="pb-4">Company</th>
-                        <th>Qty</th>
-                        <th>Avg Price</th>
-                        <th>Current</th>
-                        <th>P&L</th>
-                        <th>Allocation</th>
+                    <BriefcaseBusiness
+                        className="h-12 w-12 text-slate-600"
+                    />
 
-                    </tr>
+                    <h3 className="mt-4 font-semibold">
+                        No holdings yet
+                    </h3>
 
-                </thead>
+                    <p className="mt-2 max-w-sm text-sm text-slate-500">
+                        Your portfolio holdings will appear here once
+                        investments are added.
+                    </p>
 
-                <tbody>
+                </div>
 
-                    {holdings.map((stock) => (
+            ) : (
 
-                        <tr
-                            key={stock.symbol}
-                            className="border-b border-white/5 transition hover:bg-slate-800/40"
-                        >
+                <div className="overflow-x-auto">
 
-                            <td className="py-5">
+                    <table className="w-full min-w-[800px]">
 
-                                <div className="flex items-center gap-4">
+                        <thead>
 
-                                    <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-slate-800 text-lg font-bold">
-                                        {stock.company[0]}
-                                    </div>
+                            <tr
+                                className="
+                                    border-b
+                                    border-white/10
+                                    text-left
+                                    text-sm
+                                    text-slate-400
+                                "
+                            >
 
-                                    <div>
+                                <th className="pb-4">
+                                    Company
+                                </th>
 
-                                        <h3 className="font-semibold">
-                                            {stock.company}
-                                        </h3>
+                                <th className="pb-4">
+                                    Qty
+                                </th>
 
-                                        <p className="text-sm text-slate-400">
-                                            {stock.symbol}
-                                        </p>
+                                <th className="pb-4">
+                                    Avg Price
+                                </th>
 
-                                    </div>
+                                <th className="pb-4">
+                                    Current
+                                </th>
 
-                                </div>
+                                <th className="pb-4">
+                                    P&L
+                                </th>
 
-                            </td>
+                                <th className="pb-4">
+                                    Day
+                                </th>
 
-                            <td>{stock.qty}</td>
+                            </tr>
 
-                            <td>{stock.avg}</td>
+                        </thead>
 
-                            <td>{stock.ltp}</td>
+                        <tbody>
 
-                            <td className={stock.color}>
-                                {stock.pnl}
-                            </td>
+                            {holdings.map((holding) => {
 
-                            <td>
+                                const pnlPositive =
+                                    holding.pnl >= 0;
 
-                                <div className="flex items-center gap-3">
+                                const dayPositive =
+                                    holding.day_change_percentage >= 0;
 
-                                    <div className="h-2 w-24 rounded-full bg-slate-700">
+                                return (
 
-                                        <div
-                                            className="h-2 rounded-full bg-emerald-400"
-                                            style={{
-                                                width: stock.allocation,
-                                            }}
-                                        />
+                                    <tr
+                                        key={`${holding.exchange}-${holding.symbol}`}
+                                        className="
+                                            border-b
+                                            border-white/5
+                                            transition
+                                            hover:bg-slate-800/40
+                                        "
+                                    >
 
-                                    </div>
+                                        {/* Company */}
 
-                                    <span>{stock.allocation}</span>
+                                        <td className="py-5">
 
-                                </div>
+                                            <div className="flex items-center gap-4">
 
-                            </td>
+                                                <div
+                                                    className="
+                                                        flex
+                                                        h-12
+                                                        w-12
+                                                        items-center
+                                                        justify-center
+                                                        rounded-xl
+                                                        bg-gradient-to-br
+                                                        from-emerald-500/20
+                                                        to-cyan-500/20
+                                                        font-bold
+                                                        text-emerald-400
+                                                    "
+                                                >
+                                                    {holding.symbol
+                                                        .substring(0, 2)
+                                                        .toUpperCase()}
+                                                </div>
 
-                        </tr>
+                                                <div>
 
-                    ))}
+                                                    <h3 className="font-semibold">
+                                                        {holding.symbol}
+                                                    </h3>
 
-                </tbody>
+                                                    <p className="text-sm text-slate-400">
+                                                        {holding.exchange}
+                                                    </p>
 
-            </table>
+                                                </div>
+
+                                            </div>
+
+                                        </td>
+
+                                        {/* Quantity */}
+
+                                        <td>
+                                            {holding.quantity}
+                                        </td>
+
+                                        {/* Average */}
+
+                                        <td>
+                                            ₹
+                                            {holding.average_price.toLocaleString(
+                                                "en-IN",
+                                                {
+                                                    maximumFractionDigits: 2,
+                                                }
+                                            )}
+                                        </td>
+
+                                        {/* Current */}
+
+                                        <td>
+                                            ₹
+                                            {holding.current_price.toLocaleString(
+                                                "en-IN",
+                                                {
+                                                    maximumFractionDigits: 2,
+                                                }
+                                            )}
+                                        </td>
+
+                                        {/* P&L */}
+
+                                        <td>
+
+                                            <div
+                                                className={`
+                                                    flex
+                                                    items-center
+                                                    gap-2
+                                                    font-medium
+                                                    ${
+                                                        pnlPositive
+                                                            ? "text-emerald-400"
+                                                            : "text-red-400"
+                                                    }
+                                                `}
+                                            >
+
+                                                {pnlPositive ? (
+                                                    <TrendingUp size={16} />
+                                                ) : (
+                                                    <TrendingDown size={16} />
+                                                )}
+
+                                                {pnlPositive ? "+" : "-"}
+                                                ₹
+                                                {Math.abs(
+                                                    holding.pnl
+                                                ).toLocaleString(
+                                                    "en-IN",
+                                                    {
+                                                        maximumFractionDigits: 2,
+                                                    }
+                                                )}
+
+                                                <span className="text-xs">
+                                                    (
+                                                    {pnlPositive
+                                                        ? "+"
+                                                        : ""}
+                                                    {holding.pnl_percentage.toFixed(
+                                                        2
+                                                    )}
+                                                    %)
+                                                </span>
+
+                                            </div>
+
+                                        </td>
+
+                                        {/* Day change */}
+
+                                        <td>
+
+                                            <div
+                                                className={`
+                                                    text-sm
+                                                    font-medium
+                                                    ${
+                                                        dayPositive
+                                                            ? "text-emerald-400"
+                                                            : "text-red-400"
+                                                    }
+                                                `}
+                                            >
+
+                                                {dayPositive ? "+" : ""}
+                                                {holding.day_change_percentage.toFixed(
+                                                    2
+                                                )}
+                                                %
+
+                                            </div>
+
+                                            <p className="text-xs text-slate-500">
+
+                                                {dayPositive ? "+" : ""}
+                                                ₹
+                                                {holding.day_change.toLocaleString(
+                                                    "en-IN",
+                                                    {
+                                                        maximumFractionDigits: 2,
+                                                    }
+                                                )}
+
+                                            </p>
+
+                                        </td>
+
+                                    </tr>
+
+                                );
+                            })}
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+            )}
 
         </div>
     );

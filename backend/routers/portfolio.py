@@ -9,7 +9,13 @@ from backend.models.broker_account import BrokerAccount
 
 from backend.schemas.portfolio import PortfolioResponse
 
+from fastapi import APIRouter, Depends, HTTPException, Query
+
+from backend.schemas.portfolio_performance import (
+    PortfolioHistoryPoint,
+)
 from backend.services.holding_service import HoldingService
+from backend.services.portfolio_performance_service import PortfolioPerformanceService
 from backend.services.portfolio_service import PortfolioService
 
 router = APIRouter(
@@ -63,4 +69,22 @@ def get_portfolio(
     return PortfolioService().get_portfolio(
     db=db,
     user_id=current_user.id,
+    )
+
+@router.get(
+    "/history",
+    response_model=list[PortfolioHistoryPoint],
+)
+def get_portfolio_history(
+    period: str = Query(
+        default="1y",
+        pattern="^(1m|3m|6m|1y|all)$",
+    ),
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    return PortfolioPerformanceService().get_history(
+        db=db,
+        user_id=current_user.id,
+        period=period,
     )

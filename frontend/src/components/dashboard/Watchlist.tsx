@@ -3,69 +3,147 @@
 import {
     TrendingUp,
     TrendingDown,
+    Eye,
 } from "lucide-react";
 
-const stocks = [
-    { name: "NIFTY 50", price: "25,240", change: "+1.24%", up: true },
-    { name: "RELIANCE", price: "₹2,824", change: "+0.84%", up: true },
-    { name: "TCS", price: "₹4,126", change: "+2.31%", up: true },
-    { name: "INFY", price: "₹1,498", change: "-1.15%", up: false },
-    { name: "BTC", price: "₹98.4L", change: "+5.42%", up: true },
-];
+import { WatchlistItem } from "@/types/dashboard";
 
-export default function Watchlist() {
+interface WatchlistProps {
+    stocks: WatchlistItem[];
+}
+
+export default function Watchlist({
+    stocks,
+}: WatchlistProps) {
+
     return (
-        <div className="rounded-3xl border border-white/10 bg-slate-900 p-6">
+        <div
+            className="
+                rounded-3xl
+                border
+                border-white/10
+                bg-slate-900
+                p-6
+            "
+        >
 
-            <h2 className="text-2xl font-bold">
-                Watchlist
-            </h2>
+            <div className="flex items-center gap-3">
 
-            <p className="mb-6 mt-1 text-slate-400">
-                Market Movers
-            </p>
+                <div className="rounded-2xl bg-cyan-500/10 p-3">
 
-            <div className="space-y-4">
+                    <Eye className="h-5 w-5 text-cyan-400" />
 
-                {stocks.map((stock) => (
+                </div>
+
+                <div>
+
+                    <h2 className="text-2xl font-bold">
+                        Watchlist
+                    </h2>
+
+                    <p className="text-sm text-slate-400">
+                        Market Movers
+                    </p>
+
+                </div>
+
+            </div>
+
+            <div className="mt-6 space-y-4">
+
+                {stocks.length === 0 ? (
 
                     <div
-                        key={stock.name}
-                        className="flex items-center justify-between rounded-2xl bg-slate-800 p-4 transition hover:bg-slate-700"
+                        className="
+                            rounded-2xl
+                            bg-slate-800
+                            p-6
+                            text-center
+                        "
                     >
 
-                        <div>
+                        <p className="font-medium">
+                            Your watchlist is empty
+                        </p>
 
-                            <h3 className="font-semibold">
-                                {stock.name}
-                            </h3>
-
-                            <p className="text-sm text-slate-400">
-                                {stock.price}
-                            </p>
-
-                        </div>
-
-                        <div
-                            className={`flex items-center gap-2 ${
-                                stock.up
-                                    ? "text-emerald-400"
-                                    : "text-red-400"
-                            }`}
-                        >
-
-                            {stock.up
-                                ? <TrendingUp size={18}/>
-                                : <TrendingDown size={18}/>
-                            }
-
-                            {stock.change}
-
-                        </div>
+                        <p className="mt-2 text-sm text-slate-500">
+                            Add stocks to start tracking them.
+                        </p>
 
                     </div>
 
-                ))}
+                ) : (
+
+                    stocks.map((stock) => {
+
+                        const isPositive =
+                            stock.day_change_percentage >= 0;
+
+                        return (
+
+                            <div
+                                key={stock.id}
+                                className="
+                                    flex
+                                    items-center
+                                    justify-between
+                                    rounded-2xl
+                                    bg-slate-800
+                                    p-4
+                                    transition
+                                    hover:bg-slate-700
+                                "
+                            >
+
+                                <div>
+
+                                    <h3 className="font-semibold">
+                                        {stock.symbol}
+                                    </h3>
+
+                                    <p className="text-sm text-slate-400">
+                                        {stock.exchange}
+                                    </p>
+
+                                    <p className="mt-1 text-sm">
+                                        ₹{stock.current_price.toLocaleString("en-IN")}
+                                    </p>
+
+                                </div>
+
+                                <div
+                                    className={`
+                                        flex
+                                        items-center
+                                        gap-2
+                                        ${
+                                            isPositive
+                                                ? "text-emerald-400"
+                                                : "text-red-400"
+                                        }
+                                    `}
+                                >
+
+                                    {isPositive
+                                        ? (
+                                            <TrendingUp size={18} />
+                                        )
+                                        : (
+                                            <TrendingDown size={18} />
+                                        )
+                                    }
+
+                                    {isPositive ? "+" : ""}
+                                    {stock.day_change_percentage.toFixed(2)}%
+
+                                </div>
+
+                            </div>
+
+                        );
+                    })
+
+                )}
 
             </div>
 

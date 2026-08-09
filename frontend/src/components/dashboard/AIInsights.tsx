@@ -3,41 +3,54 @@
 import {
     BrainCircuit,
     TrendingUp,
+    TrendingDown,
     ShieldCheck,
-    TriangleAlert,
     Sparkles,
 } from "lucide-react";
 
-const insights = [
-    {
-        icon: TrendingUp,
-        title: "Portfolio Growth",
-        description: "Portfolio outperformed NIFTY by 4.2%",
-        color: "text-emerald-400",
-    },
-    {
-        icon: ShieldCheck,
-        title: "Risk Score",
-        description: "Low Risk • Diversified Portfolio",
-        color: "text-cyan-400",
-    },
-    {
-        icon: TriangleAlert,
-        title: "Suggestion",
-        description: "Increase Pharma allocation by 5%",
-        color: "text-yellow-400",
-    },
-];
+import { DashboardResponse } from "@/types/dashboard";
 
-export default function AIInsights() {
+interface AIInsightsProps {
+    data: DashboardResponse;
+}
+
+export default function AIInsights({
+    data,
+}: AIInsightsProps) {
+
+    const health = data.portfolio_health;
+
+    const score = Math.max(
+        0,
+        Math.min(100, health.score)
+    );
+
+    const circumference = 377;
+
+    const offset =
+        circumference -
+        (score / 100) * circumference;
+
     return (
-        <div className="rounded-3xl border border-white/10 bg-slate-900 p-6">
+        <div
+            className="
+                rounded-3xl
+                border
+                border-white/10
+                bg-slate-900
+                p-6
+            "
+        >
+
+            {/* Header */}
 
             <div className="flex items-center gap-3">
 
                 <div className="rounded-2xl bg-emerald-500/15 p-3">
 
-                    <BrainCircuit className="h-6 w-6 text-emerald-400"/>
+                    <BrainCircuit
+                        className="h-6 w-6 text-emerald-400"
+                    />
 
                 </div>
 
@@ -55,11 +68,17 @@ export default function AIInsights() {
 
             </div>
 
+            {/* Score */}
+
             <div className="mt-8 flex justify-center">
 
                 <div className="relative">
 
-                    <svg width="150" height="150">
+                    <svg
+                        width="150"
+                        height="150"
+                        className="-rotate-90"
+                    >
 
                         <circle
                             cx="75"
@@ -78,9 +97,8 @@ export default function AIInsights() {
                             strokeWidth="12"
                             fill="none"
                             strokeLinecap="round"
-                            strokeDasharray="377"
-                            strokeDashoffset="30"
-                            transform="rotate(-90 75 75)"
+                            strokeDasharray={circumference}
+                            strokeDashoffset={offset}
                         />
 
                     </svg>
@@ -88,15 +106,11 @@ export default function AIInsights() {
                     <div className="absolute inset-0 flex flex-col items-center justify-center">
 
                         <h1 className="text-4xl font-bold">
-
-                            92
-
+                            {score}
                         </h1>
 
                         <span className="text-sm text-slate-400">
-
                             AI Score
-
                         </span>
 
                     </div>
@@ -105,57 +119,142 @@ export default function AIInsights() {
 
             </div>
 
-            <div className="mt-8 space-y-4">
+            {/* Rating */}
 
-                {insights.map((item) => {
+            <div className="mt-6">
 
-                    const Icon = item.icon;
+                <div
+                    className="
+                        flex
+                        items-start
+                        gap-4
+                        rounded-2xl
+                        bg-slate-800
+                        p-4
+                    "
+                >
 
-                    return (
+                    <ShieldCheck className="h-5 w-5 text-cyan-400" />
 
-                        <div
-                            key={item.title}
-                            className="
-                                flex
-                                items-start
-                                gap-4
-                                rounded-2xl
-                                bg-slate-800
-                                p-4
-                            "
-                        >
+                    <div>
 
-                            <Icon
-                                className={`h-5 w-5 ${item.color}`}
-                            />
+                        <h3 className="font-semibold">
+                            Portfolio Health
+                        </h3>
 
-                            <div>
+                        <p className="mt-1 text-sm text-emerald-400">
+                            {health.rating}
+                        </p>
 
-                                <h3 className="font-semibold">
+                    </div>
 
-                                    {item.title}
-
-                                </h3>
-
-                                <p className="mt-1 text-sm text-slate-400">
-
-                                    {item.description}
-
-                                </p>
-
-                            </div>
-
-                        </div>
-
-                    );
-
-                })}
+                </div>
 
             </div>
 
+            {/* Diversification */}
+
+            <div className="mt-4 grid grid-cols-2 gap-3">
+
+                <div className="rounded-2xl bg-slate-800 p-4">
+
+                    <p className="text-xs text-slate-400">
+                        Diversification
+                    </p>
+
+                    <p className="mt-2 text-sm font-semibold">
+                        {health.diversification}
+                    </p>
+
+                </div>
+
+                <div className="rounded-2xl bg-slate-800 p-4">
+
+                    <p className="text-xs text-slate-400">
+                        Largest Holding
+                    </p>
+
+                    <p className="mt-2 text-sm font-semibold">
+                        {health.largest_holding_weight.toFixed(1)}%
+                    </p>
+
+                </div>
+
+            </div>
+
+            {/* Winners / Losers */}
+
+            <div className="mt-4 grid grid-cols-2 gap-3">
+
+                <div className="flex items-center gap-3 rounded-2xl bg-slate-800 p-4">
+
+                    <TrendingUp className="h-5 w-5 text-emerald-400" />
+
+                    <div>
+
+                        <p className="text-xs text-slate-400">
+                            Winning
+                        </p>
+
+                        <p className="font-bold">
+                            {health.winning_positions}
+                        </p>
+
+                    </div>
+
+                </div>
+
+                <div className="flex items-center gap-3 rounded-2xl bg-slate-800 p-4">
+
+                    <TrendingDown className="h-5 w-5 text-red-400" />
+
+                    <div>
+
+                        <p className="text-xs text-slate-400">
+                            Losing
+                        </p>
+
+                        <p className="font-bold">
+                            {health.losing_positions}
+                        </p>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+            {/* Top Performer */}
+
+            {data.top_gainer && (
+
+                <div className="mt-4 flex items-center gap-3 rounded-2xl bg-slate-800 p-4">
+
+                    <TrendingUp className="h-5 w-5 text-emerald-400" />
+
+                    <div>
+
+                        <p className="text-xs text-slate-400">
+                            Top Performer
+                        </p>
+
+                        <p className="font-semibold">
+                            {data.top_gainer.symbol}
+                        </p>
+
+                        <p className="text-sm text-emerald-400">
+                            +{data.top_gainer.pnl_percentage.toFixed(2)}%
+                        </p>
+
+                    </div>
+
+                </div>
+
+            )}
+
             <button
                 className="
-                    mt-8
+                    mt-5
                     flex
                     w-full
                     items-center
@@ -167,10 +266,12 @@ export default function AIInsights() {
                     to-cyan-500
                     py-3
                     font-semibold
+                    transition
+                    hover:opacity-90
                 "
             >
 
-                <Sparkles className="h-5 w-5"/>
+                <Sparkles className="h-5 w-5" />
 
                 Ask InvestIQ AI
 

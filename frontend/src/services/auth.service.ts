@@ -7,6 +7,8 @@ import {
     User,
 } from "../types/auth";
 
+
+
 class AuthService {
     async login(data: LoginRequest): Promise<TokenResponse> {
         const formData = new URLSearchParams();

@@ -52,3 +52,7 @@ class PortfolioPerformanceResponse(BaseModel):
     summary: PortfolioPerformanceSummary
     metrics: PortfolioPerformanceMetrics
     holdings: List[PortfolioHoldingPerformance]
+
+class PortfolioHistoryPoint(BaseModel):
+    date: str
+    value: float
