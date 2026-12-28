@@ -102,3 +102,39 @@ export interface DashboardResponse {
 
     last_updated: string;
 }
+
+export interface AllocationItem {
+    symbol: string;
+    company_name: string;
+    sector: string | null;
+    industry: string | null;
+    quantity: number;
+    average_price: number;
+    current_price: number;
+    invested_value: number;
+    current_value: number;
+    weight: number;
+    pnl: number;
+    pnl_percentage: number;
+}
+
+export interface PortfolioAnalyticsResponse {
+    allocation: AllocationItem[];
+    sector_allocation: Record<string, number>;
+    industry_allocation: Record<string, number>;
+    top_gainer: AllocationItem | null;
+    top_loser: AllocationItem | null;
+    best_return: AllocationItem | null;
+    worst_return: AllocationItem | null;
+    health: PortfolioHealth;
+}
+
+export interface PortfolioSyncResponse {
+    message: string;
+    holdings_synced: number;
+}
+
+export interface BrokerConnectResponse {
+    message: string;
+    broker_user_id: string;
+}

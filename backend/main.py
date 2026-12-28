@@ -4,6 +4,8 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from backend.database import Base, engine
+from backend.groww_token_agent import start_groww_scheduler, _state
+from backend.utils.logger import logger
 
 # ============================
 # Register Models
@@ -41,6 +43,7 @@ from backend.routers.analytics import (
 from backend.exceptions.handlers import (
     register_exception_handlers,
 )
+
 # ============================
 # Database Initialization
 # ============================
@@ -50,13 +53,12 @@ Base.metadata.create_all(bind=engine)
 # ============================
 # Application Lifespan
 # ============================
-from backend.utils.logger import logger
-
-
 @asynccontextmanager
 async def lifespan(app: FastAPI):
+    scheduler = start_groww_scheduler()
     logger.info("InvestIQ-AI Backend Started")
     yield
+    scheduler.shutdown()
     logger.info("InvestIQ-AI Backend Stopped")
 
 
@@ -70,6 +72,7 @@ app = FastAPI(
     lifespan=lifespan,
 )
 register_exception_handlers(app)
+
 # ============================
 # CORS
 # ============================
@@ -83,6 +86,7 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
+
 
 # ============================
 # Root Endpoint
@@ -115,6 +119,22 @@ def health():
         "version": "1.0.0",
     }
 
+
+# ============================
+# Groww Token Status
+# ============================
+@app.get("/groww/status", tags=["Groww"])
+def groww_status():
+    return {
+        "has_token": _state["access_token"] is not None,
+        "last_refreshed": _state["last_refreshed"],
+    }
+
+allow_origins=[
+    "http://localhost:3000",
+    "http://127.0.0.1:3000",
+    "https://your-app.vercel.app",
+]
 
 # ============================
 # Register Routers

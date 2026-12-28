@@ -1,6 +1,7 @@
 "use client";
 
-import { ArrowDownLeft, ArrowUpRight } from "lucide-react";
+import Link from "next/link";
+import { ArrowDownLeft, ArrowRight, ArrowUpRight } from "lucide-react";
 
 import { Transaction } from "@/types/dashboard";
 
@@ -23,13 +24,25 @@ export default function RecentTransactions({
             "
         >
 
-            <h2 className="text-2xl font-bold">
-                Recent Transactions
-            </h2>
+            <div className="mb-6 flex items-center justify-between gap-3">
+                <div>
+                    <h2 className="text-2xl font-bold">
+                        Recent Transactions
+                    </h2>
 
-            <p className="mb-6 mt-1 text-slate-400">
-                Latest portfolio activity
-            </p>
+                    <p className="mt-1 text-slate-400">
+                        Latest portfolio activity
+                    </p>
+                </div>
+
+                <Link
+                    href="/transactions"
+                    className="inline-flex items-center gap-1 rounded-xl border border-white/10 px-3 py-2 text-xs font-medium text-slate-300 transition hover:border-emerald-400/40 hover:text-white"
+                >
+                    View All
+                    <ArrowRight className="h-3.5 w-3.5" />
+                </Link>
+            </div>
 
             {transactions.length === 0 ? (
 

@@ -1,19 +1,25 @@
 "use client";
 
+import Link from "next/link";
 import {
     TrendingDown,
     TrendingUp,
     BriefcaseBusiness,
+    ArrowRight,
 } from "lucide-react";
 
 import { Holding } from "@/types/dashboard";
 
 interface HoldingsTableProps {
     holdings: Holding[];
+    loading?: boolean;
+    error?: string | null;
 }
 
 export default function HoldingsTable({
     holdings,
+    loading = false,
+    error = null,
 }: HoldingsTableProps) {
 
     return (
@@ -43,25 +49,49 @@ export default function HoldingsTable({
 
                 </div>
 
-                <div
-                    className="
-                        rounded-xl
-                        bg-emerald-500/10
-                        px-4
-                        py-2
-                        text-sm
-                        font-medium
-                        text-emerald-400
-                    "
-                >
-                    {holdings.length} Holdings
+                <div className="flex items-center gap-3">
+                    <div
+                        className="
+                            rounded-xl
+                            bg-emerald-500/10
+                            px-4
+                            py-2
+                            text-sm
+                            font-medium
+                            text-emerald-400
+                        "
+                    >
+                        {holdings.length} Holdings
+                    </div>
+
+                    <Link
+                        href="/portfolio"
+                        className="inline-flex items-center gap-1 rounded-xl border border-white/10 px-3 py-2 text-xs font-medium text-slate-300 transition hover:border-emerald-400/40 hover:text-white"
+                    >
+                        View Portfolio
+                        <ArrowRight className="h-3.5 w-3.5" />
+                    </Link>
                 </div>
 
             </div>
 
-            {/* Empty state */}
+            {/* Loading / Error / Empty state */}
 
-            {holdings.length === 0 ? (
+            {loading ? (
+                <div className="flex min-h-[220px] flex-col items-center justify-center rounded-2xl bg-slate-800/60 text-center">
+                    <div className="h-8 w-8 animate-spin rounded-full border-4 border-slate-700 border-t-emerald-400" />
+                    <p className="mt-3 text-sm text-slate-400">
+                        Loading portfolio holdings...
+                    </p>
+                </div>
+            ) : error ? (
+                <div className="flex min-h-[220px] flex-col items-center justify-center rounded-2xl border border-red-500/20 bg-red-500/5 p-6 text-center">
+                    <p className="font-semibold text-red-400">
+                        Unable to load holdings
+                    </p>
+                    <p className="mt-2 text-sm text-slate-400">{error}</p>
+                </div>
+            ) : holdings.length === 0 ? (
 
                 <div
                     className="

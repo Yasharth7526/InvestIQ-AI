@@ -27,7 +27,7 @@ class YahooProvider:
 
         symbol = symbol.upper()
 
-        if not symbol.endswith(".NS"):
+        if not symbol.endswith((".NS", ".BO")):
             symbol += ".NS"
 
         return yf.Ticker(symbol)
@@ -91,7 +91,7 @@ class YahooProvider:
             original = symbol.upper()
 
             yahoo_symbol = (
-                original if original.endswith(".NS")
+                original if original.endswith((".NS", ".BO"))
                 else f"{original}.NS"
             )
 
@@ -117,8 +117,6 @@ class YahooProvider:
                 try:
 
                     original_symbol = symbol_map[yahoo_symbol]
-                    print(type(data.columns))
-                    print(data.columns)
                     import pandas as pd
 
                     if isinstance(data.columns, pd.MultiIndex):

@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import {
     BrainCircuit,
     TrendingUp,
@@ -252,7 +253,8 @@ export default function AIInsights({
 
             )}
 
-            <button
+            <Link
+                href="/advisor"
                 className="
                     mt-5
                     flex
@@ -275,7 +277,7 @@ export default function AIInsights({
 
                 Ask InvestIQ AI
 
-            </button>
+            </Link>
 
         </div>
     );

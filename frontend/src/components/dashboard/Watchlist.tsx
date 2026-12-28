@@ -1,9 +1,11 @@
 "use client";
 
+import Link from "next/link";
 import {
     TrendingUp,
     TrendingDown,
     Eye,
+    ArrowRight,
 } from "lucide-react";
 
 import { WatchlistItem } from "@/types/dashboard";
@@ -27,26 +29,30 @@ export default function Watchlist({
             "
         >
 
-            <div className="flex items-center gap-3">
+            <div className="flex items-center justify-between gap-3">
+                <div className="flex items-center gap-3">
+                    <div className="rounded-2xl bg-cyan-500/10 p-3">
+                        <Eye className="h-5 w-5 text-cyan-400" />
+                    </div>
 
-                <div className="rounded-2xl bg-cyan-500/10 p-3">
+                    <div>
+                        <h2 className="text-2xl font-bold">
+                            Watchlist
+                        </h2>
 
-                    <Eye className="h-5 w-5 text-cyan-400" />
-
+                        <p className="text-sm text-slate-400">
+                            Market Movers
+                        </p>
+                    </div>
                 </div>
 
-                <div>
-
-                    <h2 className="text-2xl font-bold">
-                        Watchlist
-                    </h2>
-
-                    <p className="text-sm text-slate-400">
-                        Market Movers
-                    </p>
-
-                </div>
-
+                <Link
+                    href="/watchlist"
+                    className="inline-flex items-center gap-1 rounded-xl border border-white/10 px-3 py-1.5 text-xs font-medium text-slate-300 transition hover:border-cyan-400/40 hover:text-white"
+                >
+                    Manage
+                    <ArrowRight className="h-3.5 w-3.5" />
+                </Link>
             </div>
 
             <div className="mt-6 space-y-4">
