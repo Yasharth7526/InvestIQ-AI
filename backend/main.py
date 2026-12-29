@@ -81,7 +81,9 @@ app.add_middleware(
     allow_origins=[
         "http://localhost:3000",
         "http://127.0.0.1:3000",
+        "https://invest-iq-ai-gules.vercel.app",
     ],
+    allow_origin_regex=r"https://.*\.vercel\.app",
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
@@ -129,25 +131,6 @@ def groww_status():
         "has_token": _state["access_token"] is not None,
         "last_refreshed": _state["last_refreshed"],
     }
-
-allow_origins=[
-    "http://localhost:3000",
-    "http://127.0.0.1:3000",
-    "https://your-app.vercel.app",
-]
-
-
-app.add_middleware(
-    CORSMiddleware,
-    allow_origins=[
-        "http://localhost:3000",
-        "http://127.0.0.1:3000",
-        "https://invest-iq-ai-gules.vercel.app",
-    ],
-    allow_credentials=True,
-    allow_methods=["*"],
-    allow_headers=["*"],
-)
 
 
 # ============================
